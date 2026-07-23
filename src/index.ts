@@ -19,6 +19,19 @@ import {
   createDeleteMonitorHandler,
   createListMonitorsHandler,
 } from "./tools/monitor.js";
+import {
+  saveListingSchema,
+  listSavedListingsSchema,
+  updateListingStatusSchema,
+  createSaveListingHandler,
+  createListSavedListingsHandler,
+  createUpdateListingStatusHandler,
+} from "./tools/listings.js";
+import { lookupKbbValueSchema, createLookupKbbValueHandler } from "./tools/kbb.js";
+import {
+  draftSellerMessageSchema,
+  createDraftSellerMessageHandler,
+} from "./tools/outreach.js";
 
 const client = new FacebookClient({
   maxRequestsPerMinute: 3,
@@ -84,6 +97,46 @@ server.tool(
   "List all saved search monitors",
   listMonitorsSchema,
   createListMonitorsHandler()
+);
+
+// Save a listing to the local database
+server.tool(
+  "save_listing",
+  "Save a Marketplace listing's details (price, mileage, year, trim, photos, location, seller) to the local database",
+  saveListingSchema,
+  createSaveListingHandler()
+);
+
+// List saved listings
+server.tool(
+  "list_saved_listings",
+  "List listings saved to the local database, optionally filtered to flagged (undervalued) ones or by status",
+  listSavedListingsSchema,
+  createListSavedListingsHandler()
+);
+
+// Update a saved listing's status
+server.tool(
+  "update_listing_status",
+  "Update the workflow status of a saved listing (e.g. 'contacted', 'declined', 'skipped')",
+  updateListingStatusSchema,
+  createUpdateListingStatusHandler()
+);
+
+// Look up KBB private party value and flag if underpriced
+server.tool(
+  "lookup_kbb_value",
+  "Look up a vehicle's Kelley Blue Book private party value and flag the saved listing if its asking price is more than a threshold % under that value",
+  lookupKbbValueSchema,
+  createLookupKbbValueHandler()
+);
+
+// Draft (never send) an outreach message for a flagged listing
+server.tool(
+  "draft_seller_message",
+  "Draft an opening outreach/negotiation message for a flagged listing. Does NOT send anything — this server has no Facebook messaging capability. The draft is saved for a human to review and send manually.",
+  draftSellerMessageSchema,
+  createDraftSellerMessageHandler()
 );
 
 // Start the server

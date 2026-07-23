@@ -94,6 +94,31 @@ List all saved monitors.
 ### `delete_monitor`
 Delete a saved monitor.
 
+### `save_listing`
+Save a listing's details (price, mileage, year, trim, color, photos, location, seller) to a local SQLite database (`~/.fb-marketplace/listings.db`).
+
+### `list_saved_listings`
+List saved listings, optionally filtered to flagged (undervalued) ones or by workflow status.
+
+### `update_listing_status`
+Update a saved listing's workflow status (e.g. `contacted`, `declined`, `skipped`).
+
+### `lookup_kbb_value`
+Scrape a vehicle's Kelley Blue Book private-party value and flag the saved listing if its asking price is more than a threshold % under that value. KBB has no official API — this hits KBB's public pages directly and is fragile in the same way the Facebook scraping is (breaks on page-structure changes, may get blocked).
+
+### `draft_seller_message`
+Draft an opening outreach/negotiation message for a flagged listing. **This does not send anything** — the server has no Facebook messaging capability. The draft is saved for a human to review and send manually.
+
+## Skills
+
+Three Claude Code skills under `.claude/skills/` chain these tools into a daily workflow:
+
+1. **`marketplace-scan`** — search Marketplace and save new listings to the database
+2. **`kbb-flag`** — look up KBB private-party value for new listings and flag anything priced too far under it
+3. **`seller-outreach`** — draft (never send) an opening negotiation message for each flagged listing
+
+Run them daily via `/loop` or a cron trigger pointed at `marketplace-scan` for the full pipeline. Message sending is intentionally left as a manual, human-reviewed step.
+
 ## Configuration
 
 | Env Variable | Default | Description |
@@ -123,4 +148,4 @@ The server self-rate-limits to 3 requests/minute with random jitter to avoid det
 - **Facebook ToS** — automating Facebook violates their Terms of Service
 - **Fragile** — `doc_id` values change on Facebook deploys
 - **Rate limited** — aggressive use may trigger CAPTCHAs or account flags
-- **No write operations** — search/read only, no messaging or listing creation
+- **No Facebook write operations** — search/read only against Facebook's API, no messaging or listing creation. The local SQLite database (saved listings, KBB flags, drafted messages) is the only thing this server writes to.

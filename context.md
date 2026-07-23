@@ -9,9 +9,12 @@ Direct GraphQL API replay (no browser at runtime). Speaks Facebook's internal `/
 - `src/facebook/auth.ts` — Chrome cookie extraction (SQLite + Keychain decrypt)
 - `src/facebook/queries.ts` — Known `doc_id` values for Marketplace GraphQL operations
 - `src/facebook/parser.ts` — Response normalization for search results and listing details
-- `src/tools/` — MCP tool handlers (search, listing, monitor)
+- `src/tools/` — MCP tool handlers (search, listing, monitor, listings db, kbb, outreach)
 - `src/storage/monitors.ts` — JSON file persistence for saved search monitors (~/.fb-marketplace/)
+- `src/storage/listings-db.ts` — SQLite persistence for saved listings, KBB values, flags, and draft messages (~/.fb-marketplace/listings.db)
+- `src/kbb/scraper.ts` — best-effort scrape of KBB private-party value (no official KBB API; fragile like the FB scraping)
 - `scripts/capture-queries.ts` — Playwright-based script to discover new GraphQL doc_ids
+- `.claude/skills/` — three chained skills: marketplace-scan → kbb-flag → seller-outreach (outreach only drafts messages, never sends — no FB messaging write capability exists)
 
 ## Fragility Points
 - `doc_id` values change when Facebook deploys (use capture-queries script to update)
